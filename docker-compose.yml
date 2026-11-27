@@ -1,0 +1,25 @@
+services:
+  gameday:
+    build:
+      context: .
+      args:
+        WITH_PDF: "0"     # "1" installs LibreOffice for PDF downloads
+    image: wou-gameday
+    container_name: gameday
+    restart: unless-stopped
+    read_only: true
+    # In-memory scratch space for PDF conversion; files are deleted right after each one
+    tmpfs:
+      - /tmp
+    environment:
+      # Must match the path in the Cloudflare tunnel route
+      BASE_PATH: /adx/tools/gameday
+      ENABLE_PDF: "0"     # "1" shows the Download PDF button (needs WITH_PDF: "1")
+    # No published ports: only the Cloudflare tunnel (on the same network) can reach it,
+    # at http://gameday:8000/adx/tools/gameday
+    networks:
+      - CFTunnelBridge
+
+networks:
+  CFTunnelBridge:
+    external: true
